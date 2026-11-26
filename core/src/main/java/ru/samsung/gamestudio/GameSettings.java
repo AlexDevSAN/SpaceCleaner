@@ -23,4 +23,10 @@ public class GameSettings {
     public static final int TRASH_VELOCITY = -20;
     public static final long STARTING_TRASH_APPEARANCE_COOL_DOWN = 2000;
 
+    // Этот кусок кода отвечает за размеры, скорость и перезарядку лазерных пуль
+    public static final int BULLET_WIDTH = 15;
+    public static final int BULLET_HEIGHT = 45;
+    public static final int BULLET_VELOCITY = 200;
+    public static final int SHOOTING_COOL_DOWN = 1000;
+
 }

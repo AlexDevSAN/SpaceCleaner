@@ -9,6 +9,7 @@ import ru.samsung.gamestudio.GameResources;
 import ru.samsung.gamestudio.GameSession;
 import ru.samsung.gamestudio.GameSettings;
 import ru.samsung.gamestudio.MyGdxGame;
+import ru.samsung.gamestudio.objects.BulletObject;
 import ru.samsung.gamestudio.objects.ShipObject;
 import ru.samsung.gamestudio.objects.TrashObject;
 
@@ -16,17 +17,19 @@ import java.util.ArrayList;
 
 public class GameScreen extends ScreenAdapter {
 
-    // Этот кусок кода отвечает за хранение ссылки на игру, сессии, корабля и списка мусора
+    // Этот кусок кода отвечает за хранение ссылки на игру, сессии, корабля и списков мусора и пуль
     MyGdxGame myGdxGame;
     GameSession gameSession;
     ShipObject shipObject;
 
     ArrayList<TrashObject> trashArray;
+    ArrayList<BulletObject> bulletArray;
 
     public GameScreen(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
 
         trashArray = new ArrayList<>();
+        bulletArray = new ArrayList<>();
         gameSession = new GameSession();
 
         shipObject = new ShipObject(
@@ -44,7 +47,7 @@ public class GameScreen extends ScreenAdapter {
         myGdxGame.stepWorld();
         handleInput();
 
-        // Этот кусок кода отвечает за создание нового мусора по таймеру и очистку улетевшего
+        // Этот кусок кода отвечает за спавн нового мусора по таймеру
         if (gameSession.shouldSpawnTrash()) {
             TrashObject trashObject = new TrashObject(
                 GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
@@ -54,7 +57,19 @@ public class GameScreen extends ScreenAdapter {
             trashArray.add(trashObject);
         }
 
+        // Этот кусок кода отвечает за автоматическую стрельбу корабля по таймеру
+        if (shipObject.needToShoot()) {
+            BulletObject laserBullet = new BulletObject(
+                shipObject.getX(), shipObject.getY() + shipObject.height / 2,
+                GameSettings.BULLET_WIDTH, GameSettings.BULLET_HEIGHT,
+                GameResources.BULLET_IMG_PATH,
+                myGdxGame.world
+            );
+            bulletArray.add(laserBullet);
+        }
+
         updateTrash();
+        updateBullets();
         draw();
     }
 
@@ -76,7 +91,17 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
-    // Этот кусок кода отвечает за обновление камеры, очистку экрана и отрисовку объектов
+    // Этот кусок кода отвечает за удаление пуль, вылетевших за верхнюю границу экрана
+    private void updateBullets() {
+        for (int i = 0; i < bulletArray.size(); i++) {
+            if (bulletArray.get(i).hasToBeDestroyed()) {
+                myGdxGame.world.destroyBody(bulletArray.get(i).body);
+                bulletArray.remove(i--);
+            }
+        }
+    }
+
+    // Этот кусок кода отвечает за обновление камеры, очистку экрана и отрисовку всех объектов
     private void draw() {
         myGdxGame.camera.update();
         myGdxGame.batch.setProjectionMatrix(myGdxGame.camera.combined);
@@ -85,6 +110,7 @@ public class GameScreen extends ScreenAdapter {
         myGdxGame.batch.begin();
         shipObject.draw(myGdxGame.batch);
         for (TrashObject trash : trashArray) trash.draw(myGdxGame.batch);
+        for (BulletObject bullet : bulletArray) bullet.draw(myGdxGame.batch);
         myGdxGame.batch.end();
     }
 }
