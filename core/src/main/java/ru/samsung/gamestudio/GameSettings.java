@@ -29,4 +29,9 @@ public class GameSettings {
     public static final int BULLET_VELOCITY = 200;
     public static final int SHOOTING_COOL_DOWN = 1000;
 
+    // Этот кусок кода отвечает за биты категорий объектов для фильтрации столкновений
+    public static final short TRASH_BIT = 1;
+    public static final short SHIP_BIT = 2;
+    public static final short BULLET_BIT = 4;
+
 }

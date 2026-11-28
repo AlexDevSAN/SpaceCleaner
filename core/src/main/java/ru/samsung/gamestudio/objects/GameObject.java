@@ -5,28 +5,32 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.World;
 import ru.samsung.gamestudio.GameSettings;
 
 public class GameObject {
 
-    // Этот кусок кода отвечает за базовые параметры и физическое тело игрового объекта
+    // Этот кусок кода отвечает за базовые параметры, бит категории и физическое тело объекта
+    public short cBits;
+
     public int width;
     public int height;
 
     public Body body;
     Texture texture;
 
-    GameObject(String texturePath, int x, int y, int width, int height, World world) {
+    GameObject(String texturePath, int x, int y, int width, int height, short cBits, World world) {
         this.width = width;
         this.height = height;
+        this.cBits = cBits;
 
         texture = new Texture(texturePath);
         body = createBody(x, y, world);
     }
 
-    // Этот кусок кода отвечает за создание физического тела и круглого коллайдера в Box2D
+    // Этот кусок кода отвечает за создание физического тела, коллайдера и привязку userData
     private Body createBody(float x, float y, World world) {
         BodyDef def = new BodyDef();
 
@@ -41,8 +45,10 @@ public class GameObject {
         fixtureDef.shape = circleShape;
         fixtureDef.density = 0.1f;
         fixtureDef.friction = 1f;
+        fixtureDef.filter.categoryBits = cBits;
 
-        body.createFixture(fixtureDef);
+        Fixture fixture = body.createFixture(fixtureDef);
+        fixture.setUserData(this);
         circleShape.dispose();
 
         body.setTransform(x * GameSettings.SCALE, y * GameSettings.SCALE, 0);
@@ -69,6 +75,10 @@ public class GameObject {
     // Этот кусок кода отвечает за отрисовку текстуры по центру физического тела
     public void draw(SpriteBatch batch) {
         batch.draw(texture, getX() - (width / 2f), getY() - (height / 2f), width, height);
+    }
+
+    // Этот кусок кода отвечает за реакцию объекта на столкновение
+    public void hit() {
     }
 
     // Этот кусок кода отвечает за очистку текстуры из памяти

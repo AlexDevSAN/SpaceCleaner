@@ -8,8 +8,9 @@ import java.util.Random;
 
 public class TrashObject extends GameObject {
 
-    // Этот кусок кода отвечает за отступ от краёв экрана при появлении мусора
+    // Этот кусок кода отвечает за отступ от краёв экрана и прочность мусора
     private static final int paddingHorizontal = 30;
+    private int livesLeft;
 
     // Этот кусок кода отвечает за создание мусора в случайном месте сверху и задание скорости падения
     public TrashObject(int width, int height, String texturePath, World world) {
@@ -19,14 +20,25 @@ public class TrashObject extends GameObject {
             GameSettings.SCREEN_HEIGHT + height / 2,
             width,
             height,
+            GameSettings.TRASH_BIT,
             world
         );
         body.setLinearVelocity(new Vector2(0, GameSettings.TRASH_VELOCITY));
+        livesLeft = 1;
     }
 
     // Этот кусок кода отвечает за проверку, находится ли мусор в пределах экрана по нижней границе
     public boolean isInFrame() {
         return getY() + height / 2 > 0;
     }
-}
 
+    // Этот кусок кода отвечает за получение урона мусором и проверку его целостности
+    @Override
+    public void hit() {
+        livesLeft -= 1;
+    }
+
+    public boolean isAlive() {
+        return livesLeft > 0;
+    }
+}

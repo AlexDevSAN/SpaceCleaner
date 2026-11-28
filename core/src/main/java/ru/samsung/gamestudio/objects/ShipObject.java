@@ -9,13 +9,20 @@ import ru.samsung.gamestudio.GameSettings;
 
 public class ShipObject extends GameObject {
 
-    // Этот кусок кода отвечает за хранение времени последнего выстрела корабля
+    // Этот кусок кода отвечает за время последнего выстрела и количество жизней корабля
     long lastShotTime;
+    int livesLeft;
 
-    // Этот кусок кода отвечает за создание корабля и настройку сопротивления среды
+    // Этот кусок кода отвечает за создание корабля, установку бита категории и начальных жизней
     public ShipObject(int x, int y, int width, int height, String texturePath, World world) {
-        super(texturePath, x, y, width, height, world);
+        super(texturePath, x, y, width, height, GameSettings.SHIP_BIT, world);
         body.setLinearDamping(10);
+        livesLeft = 3;
+    }
+
+    // Этот кусок кода отвечает за возврат текущего количества оставшихся жизней корабля
+    public int getLiveLeft() {
+        return livesLeft;
     }
 
     // Этот кусок кода отвечает за ограничение перемещения корабля нижней половиной экрана и перенос по краям
@@ -58,5 +65,15 @@ public class ShipObject extends GameObject {
             return true;
         }
         return false;
+    }
+
+    // Этот кусок кода отвечает за уменьшение жизней при попадании и проверку, жив ли корабль
+    @Override
+    public void hit() {
+        livesLeft -= 1;
+    }
+
+    public boolean isAlive() {
+        return livesLeft > 0;
     }
 }
