@@ -9,6 +9,7 @@ import ru.samsung.gamestudio.ContactManager;
 import ru.samsung.gamestudio.GameResources;
 import ru.samsung.gamestudio.GameSession;
 import ru.samsung.gamestudio.GameSettings;
+import ru.samsung.gamestudio.GameState;
 import ru.samsung.gamestudio.MyGdxGame;
 import ru.samsung.gamestudio.components.ButtonView;
 import ru.samsung.gamestudio.components.ImageView;
@@ -33,12 +34,17 @@ public class GameScreen extends ScreenAdapter {
 
     ContactManager contactManager;
 
-    // Этот кусок кода отвечает за элементы графического интерфейса игрового экрана
+    // Этот кусок кода отвечает за элементы интерфейса игрового экрана и экрана паузы
     MovingBackgroundView backgroundView;
     ImageView topBlackoutView;
     LiveView liveView;
     TextView scoreTextView;
     ButtonView pauseButton;
+
+    ImageView fullBlackoutView;
+    TextView pauseTextView;
+    ButtonView homeButton;
+    ButtonView continueButton;
 
     public GameScreen(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
@@ -62,61 +68,94 @@ public class GameScreen extends ScreenAdapter {
         scoreTextView = new TextView(myGdxGame.commonWhiteFont, 50, 1215);
         pauseButton = new ButtonView(605, 1200, 46, 54, GameResources.PAUSE_IMG_PATH);
 
-        gameSession.startGame();
+        fullBlackoutView = new ImageView(0, 0, GameResources.BLACKOUT_FULL_IMG_PATH);
+        pauseTextView = new TextView(myGdxGame.largeWhiteFont, 282, 842, "Pause");
+        homeButton = new ButtonView(138, 695, 200, 70, myGdxGame.commonWhiteFont, GameResources.BUTTON_SHORT_BG_IMG_PATH, "Home");
+        continueButton = new ButtonView(393, 695, 200, 70, myGdxGame.commonWhiteFont, GameResources.BUTTON_SHORT_BG_IMG_PATH, "Continue");
+    }
+
+    @Override
+    public void show() {
+        restartGame();
     }
 
     @Override
     public void render(float delta) {
-        myGdxGame.stepWorld();
         handleInput();
 
-        // Этот кусок кода отвечает за спавн нового мусора по таймеру
-        if (gameSession.shouldSpawnTrash()) {
-            TrashObject trashObject = new TrashObject(
-                GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
-                GameResources.TRASH_IMG_PATH,
-                myGdxGame.world
-            );
-            trashArray.add(trashObject);
-        }
+        // Этот кусок кода отвечает за обновление игровой логики, звуков и физики в активном состоянии
+        if (gameSession.state == GameState.PLAYING) {
+            if (gameSession.shouldSpawnTrash()) {
+                TrashObject trashObject = new TrashObject(
+                    GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
+                    GameResources.TRASH_IMG_PATH,
+                    myGdxGame.world
+                );
+                trashArray.add(trashObject);
+            }
 
-        // Этот кусок кода отвечает за автоматическую стрельбу корабля по таймеру
-        if (shipObject.needToShoot()) {
-            BulletObject laserBullet = new BulletObject(
-                shipObject.getX(), shipObject.getY() + shipObject.height / 2,
-                GameSettings.BULLET_WIDTH, GameSettings.BULLET_HEIGHT,
-                GameResources.BULLET_IMG_PATH,
-                myGdxGame.world
-            );
-            bulletArray.add(laserBullet);
-        }
+            if (shipObject.needToShoot()) {
+                BulletObject laserBullet = new BulletObject(
+                    shipObject.getX(), shipObject.getY() + shipObject.height / 2,
+                    GameSettings.BULLET_WIDTH, GameSettings.BULLET_HEIGHT,
+                    GameResources.BULLET_IMG_PATH,
+                    myGdxGame.world
+                );
+                bulletArray.add(laserBullet);
+                if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.shootSound.play();
+            }
 
-        // Этот кусок кода отвечает за проверку проигрыша при потере всех жизней корабля
-        if (!shipObject.isAlive()) {
-            System.out.println("Game over!");
-        }
+            if (!shipObject.isAlive()) {
+                System.out.println("Game over!");
+            }
 
-        updateTrash();
-        updateBullets();
-        backgroundView.move();
-        scoreTextView.setText("Score: " + 100);
-        liveView.setLeftLives(shipObject.getLiveLeft());
+            updateTrash();
+            updateBullets();
+            backgroundView.move();
+            scoreTextView.setText("Score: " + 100);
+            liveView.setLeftLives(shipObject.getLiveLeft());
+
+            myGdxGame.stepWorld();
+        }
 
         draw();
     }
 
-    // Этот кусок кода отвечает за считывание удержания пальца на экране и управление кораблем
+    // Этот кусок кода отвечает за обработку нажатий в зависимости от текущего состояния игры
     private void handleInput() {
         if (Gdx.input.isTouched()) {
             myGdxGame.touch = myGdxGame.camera.unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
-            shipObject.move(myGdxGame.touch);
+
+            switch (gameSession.state) {
+                case PLAYING:
+                    if (pauseButton.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                        gameSession.pauseGame();
+                    }
+                    shipObject.move(myGdxGame.touch);
+                    break;
+
+                case PAUSED:
+                    if (continueButton.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                        gameSession.resumeGame();
+                    }
+                    if (homeButton.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                        myGdxGame.setScreen(myGdxGame.menuScreen);
+                    }
+                    break;
+            }
         }
     }
 
-    // Этот кусок кода отвечает за удаление мусора, вылетевшего за экран или уничтоженного при столкновении
+    // Этот кусок кода отвечает за удаление мусора, вылетевшего за экран или уничтоженного, и звук взрыва
     private void updateTrash() {
         for (int i = 0; i < trashArray.size(); i++) {
-            if (!trashArray.get(i).isInFrame() || !trashArray.get(i).isAlive()) {
+            boolean hasToBeDestroyed = !trashArray.get(i).isAlive() || !trashArray.get(i).isInFrame();
+
+            if (!trashArray.get(i).isAlive()) {
+                if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.explosionSound.play(0.2f);
+            }
+
+            if (hasToBeDestroyed) {
                 myGdxGame.world.destroyBody(trashArray.get(i).body);
                 trashArray.remove(i--);
             }
@@ -133,7 +172,7 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
-    // Этот кусок кода отвечает за обновление камеры, очистку экрана и отрисовку объектов и UI
+    // Этот кусок кода отвечает за отрисовку игровых объектов, интерфейса и окна паузы
     private void draw() {
         myGdxGame.camera.update();
         myGdxGame.batch.setProjectionMatrix(myGdxGame.camera.combined);
@@ -148,6 +187,36 @@ public class GameScreen extends ScreenAdapter {
         scoreTextView.draw(myGdxGame.batch);
         liveView.draw(myGdxGame.batch);
         pauseButton.draw(myGdxGame.batch);
+
+        if (gameSession.state == GameState.PAUSED) {
+            fullBlackoutView.draw(myGdxGame.batch);
+            pauseTextView.draw(myGdxGame.batch);
+            homeButton.draw(myGdxGame.batch);
+            continueButton.draw(myGdxGame.batch);
+        }
+
         myGdxGame.batch.end();
+    }
+
+    // Этот кусок кода отвечает за сброс объектов игрового поля и перезапуск сессии при старте игры
+    private void restartGame() {
+        for (int i = 0; i < trashArray.size(); i++) {
+            myGdxGame.world.destroyBody(trashArray.get(i).body);
+            trashArray.remove(i--);
+        }
+
+        if (shipObject != null) {
+            myGdxGame.world.destroyBody(shipObject.body);
+        }
+
+        shipObject = new ShipObject(
+            GameSettings.SCREEN_WIDTH / 2, 150,
+            GameSettings.SHIP_WIDTH, GameSettings.SHIP_HEIGHT,
+            GameResources.SHIP_IMG_PATH,
+            myGdxGame.world
+        );
+
+        bulletArray.clear();
+        gameSession.startGame();
     }
 }
