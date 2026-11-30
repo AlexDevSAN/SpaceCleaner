@@ -15,7 +15,9 @@ import ru.samsung.gamestudio.components.ButtonView;
 import ru.samsung.gamestudio.components.ImageView;
 import ru.samsung.gamestudio.components.LiveView;
 import ru.samsung.gamestudio.components.MovingBackgroundView;
+import ru.samsung.gamestudio.components.RecordsListView;
 import ru.samsung.gamestudio.components.TextView;
+import ru.samsung.gamestudio.managers.MemoryManager;
 import ru.samsung.gamestudio.objects.BulletObject;
 import ru.samsung.gamestudio.objects.ShipObject;
 import ru.samsung.gamestudio.objects.TrashObject;
@@ -34,17 +36,23 @@ public class GameScreen extends ScreenAdapter {
 
     ContactManager contactManager;
 
-    // Этот кусок кода отвечает за элементы интерфейса игрового экрана и экрана паузы
+    // Этот кусок кода отвечает за элементы интерфейса игрового экрана
     MovingBackgroundView backgroundView;
     ImageView topBlackoutView;
     LiveView liveView;
     TextView scoreTextView;
     ButtonView pauseButton;
 
+    // Этот кусок кода отвечает за элементы интерфейса экрана паузы
     ImageView fullBlackoutView;
     TextView pauseTextView;
     ButtonView homeButton;
     ButtonView continueButton;
+
+    // Этот кусок кода отвечает за элементы интерфейса экрана окончания игры и таблицы рекордов
+    TextView recordsTextView;
+    RecordsListView recordsListView;
+    ButtonView homeButton2;
 
     public GameScreen(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
@@ -72,6 +80,16 @@ public class GameScreen extends ScreenAdapter {
         pauseTextView = new TextView(myGdxGame.largeWhiteFont, 282, 842, "Pause");
         homeButton = new ButtonView(138, 695, 200, 70, myGdxGame.commonWhiteFont, GameResources.BUTTON_SHORT_BG_IMG_PATH, "Home");
         continueButton = new ButtonView(393, 695, 200, 70, myGdxGame.commonWhiteFont, GameResources.BUTTON_SHORT_BG_IMG_PATH, "Continue");
+
+        recordsListView = new RecordsListView(myGdxGame.commonWhiteFont, 690);
+        recordsTextView = new TextView(myGdxGame.largeWhiteFont, 206, 842, "Last records");
+        homeButton2 = new ButtonView(
+            280, 365,
+            160, 70,
+            myGdxGame.commonBlackFont,
+            GameResources.BUTTON_SHORT_BG_IMG_PATH,
+            "Home"
+        );
     }
 
     @Override
@@ -83,7 +101,7 @@ public class GameScreen extends ScreenAdapter {
     public void render(float delta) {
         handleInput();
 
-        // Этот кусок кода отвечает за обновление игровой логики, звуков и физики в активном состоянии
+        // Этот кусок кода отвечает за обновление логики, счёта и проверку проигрыша в активном состоянии
         if (gameSession.state == GameState.PLAYING) {
             if (gameSession.shouldSpawnTrash()) {
                 TrashObject trashObject = new TrashObject(
@@ -106,13 +124,15 @@ public class GameScreen extends ScreenAdapter {
             }
 
             if (!shipObject.isAlive()) {
-                System.out.println("Game over!");
+                gameSession.endGame();
+                recordsListView.setRecords(MemoryManager.loadRecordsTable());
             }
 
             updateTrash();
             updateBullets();
             backgroundView.move();
-            scoreTextView.setText("Score: " + 100);
+            gameSession.updateScore();
+            scoreTextView.setText("Score: " + gameSession.getScore());
             liveView.setLeftLives(shipObject.getLiveLeft());
 
             myGdxGame.stepWorld();
@@ -121,7 +141,7 @@ public class GameScreen extends ScreenAdapter {
         draw();
     }
 
-    // Этот кусок кода отвечает за обработку нажатий в зависимости от текущего состояния игры
+    // Этот кусок кода отвечает за обработку нажатий во всех состояниях игры (игра, пауза, проигрыш)
     private void handleInput() {
         if (Gdx.input.isTouched()) {
             myGdxGame.touch = myGdxGame.camera.unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
@@ -142,16 +162,23 @@ public class GameScreen extends ScreenAdapter {
                         myGdxGame.setScreen(myGdxGame.menuScreen);
                     }
                     break;
+
+                case ENDED:
+                    if (homeButton2.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                        myGdxGame.setScreen(myGdxGame.menuScreen);
+                    }
+                    break;
             }
         }
     }
 
-    // Этот кусок кода отвечает за удаление мусора, вылетевшего за экран или уничтоженного, и звук взрыва
+    // Этот кусок кода отвечает за удаление мусора, начисление очков за уничтожение и звук взрыва
     private void updateTrash() {
         for (int i = 0; i < trashArray.size(); i++) {
             boolean hasToBeDestroyed = !trashArray.get(i).isAlive() || !trashArray.get(i).isInFrame();
 
             if (!trashArray.get(i).isAlive()) {
+                gameSession.destructionRegistration();
                 if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.explosionSound.play(0.2f);
             }
 
@@ -172,7 +199,7 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
-    // Этот кусок кода отвечает за отрисовку игровых объектов, интерфейса и окна паузы
+    // Этот кусок кода отвечает за отрисовку игровых объектов, интерфейса, окна паузы и рекордов
     private void draw() {
         myGdxGame.camera.update();
         myGdxGame.batch.setProjectionMatrix(myGdxGame.camera.combined);
@@ -193,6 +220,11 @@ public class GameScreen extends ScreenAdapter {
             pauseTextView.draw(myGdxGame.batch);
             homeButton.draw(myGdxGame.batch);
             continueButton.draw(myGdxGame.batch);
+        } else if (gameSession.state == GameState.ENDED) {
+            fullBlackoutView.draw(myGdxGame.batch);
+            recordsTextView.draw(myGdxGame.batch);
+            recordsListView.draw(myGdxGame.batch);
+            homeButton2.draw(myGdxGame.batch);
         }
 
         myGdxGame.batch.end();
@@ -203,6 +235,11 @@ public class GameScreen extends ScreenAdapter {
         for (int i = 0; i < trashArray.size(); i++) {
             myGdxGame.world.destroyBody(trashArray.get(i).body);
             trashArray.remove(i--);
+        }
+
+        for (int i = 0; i < bulletArray.size(); i++) {
+            myGdxGame.world.destroyBody(bulletArray.get(i).body);
+            bulletArray.remove(i--);
         }
 
         if (shipObject != null) {
@@ -216,7 +253,6 @@ public class GameScreen extends ScreenAdapter {
             myGdxGame.world
         );
 
-        bulletArray.clear();
         gameSession.startGame();
     }
 }

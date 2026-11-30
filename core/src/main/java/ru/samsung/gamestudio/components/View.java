@@ -6,7 +6,7 @@ import com.badlogic.gdx.utils.Disposable;
 public class View implements Disposable {
 
     // Этот кусок кода отвечает за координаты и размеры UI-элемента
-    float x;
+    protected float x;
     float y;
 
     float width;

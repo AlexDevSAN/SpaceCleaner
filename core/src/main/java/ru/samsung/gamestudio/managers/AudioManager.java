@@ -15,7 +15,7 @@ public class AudioManager {
     public Sound shootSound;
     public Sound explosionSound;
 
-    // Этот кусок кода отвечает за загрузку аудиофайлов, настройку громкости и запуск фоновой музыки
+    // Этот кусок кода отвечает за загрузку аудиофайлов и синхронизацию настроек из памяти
     public AudioManager() {
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(GameResources.BACKGROUND_MUSIC_PATH));
         shootSound = Gdx.audio.newSound(Gdx.files.internal(GameResources.SHOOT_SOUND_PATH));
@@ -24,15 +24,19 @@ public class AudioManager {
         backgroundMusic.setVolume(0.2f);
         backgroundMusic.setLooping(true);
 
-        isMusicOn = true;
-        isSoundOn = true;
-
+        updateSoundFlag();
         updateMusicFlag();
     }
 
-    // Этот кусок кода отвечает за включение или остановку фоновой музыки в зависимости от флага
+    // Этот кусок кода отвечает за чтение флага музыки из памяти и управление воспроизведением
     public void updateMusicFlag() {
+        isMusicOn = MemoryManager.loadIsMusicOn();
         if (isMusicOn) backgroundMusic.play();
         else backgroundMusic.stop();
+    }
+
+    // Этот кусок кода отвечает за чтение флага звуков из памяти
+    public void updateSoundFlag() {
+        isSoundOn = MemoryManager.loadIsSoundOn();
     }
 }
