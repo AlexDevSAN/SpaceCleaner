@@ -12,6 +12,7 @@ import com.badlogic.gdx.physics.box2d.Box2D;
 import com.badlogic.gdx.physics.box2d.World;
 import ru.samsung.gamestudio.managers.AudioManager;
 import ru.samsung.gamestudio.screens.GameScreen;
+import ru.samsung.gamestudio.screens.MapScreen;
 import ru.samsung.gamestudio.screens.MenuScreen;
 import ru.samsung.gamestudio.screens.SettingsScreen;
 
@@ -29,6 +30,10 @@ public class MyGdxGame extends Game {
     public GameScreen gameScreen;
     public MenuScreen menuScreen;
     public SettingsScreen settingsScreen;
+    public MapScreen mapScreen;
+
+    // Этот кусок кода отвечает за номер выбранного на карте уровня: 0 — первая планета, 4 — пятая
+    public int currentLevel;
 
     public AudioManager audioManager;
 
@@ -53,6 +58,7 @@ public class MyGdxGame extends Game {
         gameScreen = new GameScreen(this);
         menuScreen = new MenuScreen(this);
         settingsScreen = new SettingsScreen(this);
+        mapScreen = new MapScreen(this);
 
         setScreen(menuScreen);
     }

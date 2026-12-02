@@ -12,8 +12,8 @@ public class TrashObject extends GameObject {
     private static final int paddingHorizontal = 30;
     private int livesLeft;
 
-    // Этот кусок кода отвечает за создание мусора в случайном месте сверху и задание скорости падения
-    public TrashObject(int width, int height, String texturePath, World world) {
+    // Этот кусок кода отвечает за создание мусора в случайном месте сверху и задание скорости падения (у каждого уровня своя)
+    public TrashObject(int width, int height, String texturePath, int velocity, World world) {
         super(
             texturePath,
             width / 2 + paddingHorizontal + (new Random()).nextInt((GameSettings.SCREEN_WIDTH - 2 * paddingHorizontal - width)),
@@ -23,7 +23,7 @@ public class TrashObject extends GameObject {
             GameSettings.TRASH_BIT,
             world
         );
-        body.setLinearVelocity(new Vector2(0, GameSettings.TRASH_VELOCITY));
+        body.setLinearVelocity(new Vector2(0, velocity));
         livesLeft = 1;
     }
 

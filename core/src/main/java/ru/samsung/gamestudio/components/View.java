@@ -29,6 +29,16 @@ public class View implements Disposable {
         return (tx >= x && tx <= x + width && ty >= y && ty <= y + height);
     }
 
+    // Этот кусок кода отвечает за перенос элемента на новое место и за его ширину, чтобы ставить надписи по центру
+    public void setPosition(float x, float y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public float getWidth() {
+        return width;
+    }
+
     public void draw(SpriteBatch batch) {
     }
 

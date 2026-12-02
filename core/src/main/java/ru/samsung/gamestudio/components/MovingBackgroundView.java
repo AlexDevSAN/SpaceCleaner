@@ -18,6 +18,7 @@ public class MovingBackgroundView extends View {
         texture1Y = 0;
         texture2Y = GameSettings.SCREEN_HEIGHT;
         texture = new Texture(pathToTexture);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
     }
 
     // Этот кусок кода отвечает за смещение фона вниз и его зацикливание

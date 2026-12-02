@@ -15,6 +15,7 @@ public class LiveView extends View {
     public LiveView(float x, float y) {
         super(x, y);
         texture = new Texture(GameResources.LIVE_IMG_PATH);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         this.width = texture.getWidth();
         this.height = texture.getHeight();
         leftLives = 3;

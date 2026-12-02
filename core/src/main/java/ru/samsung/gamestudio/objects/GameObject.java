@@ -27,6 +27,8 @@ public class GameObject {
         this.cBits = cBits;
 
         texture = new Texture(texturePath);
+        // Этот кусок кода отвечает за плавное сглаживание картинки при уменьшении, чтобы пластилин не рябил
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         body = createBody(x, y, world);
     }
 

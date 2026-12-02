@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 import ru.samsung.gamestudio.GameResources;
+import ru.samsung.gamestudio.GameSettings;
 import ru.samsung.gamestudio.MyGdxGame;
 import ru.samsung.gamestudio.components.ButtonView;
 import ru.samsung.gamestudio.components.ImageView;
@@ -27,25 +28,30 @@ public class SettingsScreen extends ScreenAdapter {
     TextView musicSettingView;
     TextView soundSettingView;
     TextView clearSettingView;
+    TextView resetLevelsView;
 
     public SettingsScreen(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
 
         backgroundView = new MovingBackgroundView(GameResources.BACKGROUND_IMG_PATH);
-        titleTextView = new TextView(myGdxGame.largeWhiteFont, 256, 956, "Settings");
-        blackoutImageView = new ImageView(85, 365, GameResources.BLACKOUT_FULL_IMG_PATH);
-        clearSettingView = new TextView(myGdxGame.commonWhiteFont, 173, 599, "clear records");
+        titleTextView = new TextView(myGdxGame.largeWhiteFont, 0, 956, "Настройки");
+        titleTextView.setPosition((GameSettings.SCREEN_WIDTH - titleTextView.getWidth()) / 2, 956);
+        // Этот кусок кода отвечает за тёмную панель под пунктами: нужна маленькая подложка, полноэкранная вылезала за экран и затемняла заголовок
+        blackoutImageView = new ImageView(85, 365, GameResources.BLACKOUT_MIDDLE_IMG_PATH);
+        clearSettingView = new TextView(myGdxGame.commonWhiteFont, 173, 599, "Очистить рекорды");
+        // Этот кусок кода отвечает за пункт, который снова закрывает все планеты, кроме первой
+        resetLevelsView = new TextView(myGdxGame.commonWhiteFont, 173, 540, "Сбросить уровни");
 
         musicSettingView = new TextView(
             myGdxGame.commonWhiteFont,
             173, 717,
-            "music: " + translateStateToText(myGdxGame.audioManager.isMusicOn)
+            "Музыка: " + translateStateToText(myGdxGame.audioManager.isMusicOn)
         );
 
         soundSettingView = new TextView(
             myGdxGame.commonWhiteFont,
             173, 658,
-            "sound: " + translateStateToText(myGdxGame.audioManager.isSoundOn)
+            "Звуки: " + translateStateToText(myGdxGame.audioManager.isSoundOn)
         );
 
         returnButton = new ButtonView(
@@ -53,7 +59,7 @@ public class SettingsScreen extends ScreenAdapter {
             160, 70,
             myGdxGame.commonBlackFont,
             GameResources.BUTTON_SHORT_BG_IMG_PATH,
-            "return"
+            "Назад"
         );
     }
 
@@ -74,6 +80,7 @@ public class SettingsScreen extends ScreenAdapter {
         musicSettingView.draw(myGdxGame.batch);
         soundSettingView.draw(myGdxGame.batch);
         clearSettingView.draw(myGdxGame.batch);
+        resetLevelsView.draw(myGdxGame.batch);
 
         myGdxGame.batch.end();
     }
@@ -88,23 +95,27 @@ public class SettingsScreen extends ScreenAdapter {
             }
             if (clearSettingView.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
                 MemoryManager.saveTableOfRecords(new ArrayList<>());
-                clearSettingView.setText("clear records (cleared)");
+                clearSettingView.setText("Рекорды очищены");
+            }
+            if (resetLevelsView.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                MemoryManager.saveOpenedLevels(1);
+                resetLevelsView.setText("Уровни сброшены");
             }
             if (musicSettingView.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
                 MemoryManager.saveMusicSettings(!MemoryManager.loadIsMusicOn());
-                musicSettingView.setText("music: " + translateStateToText(MemoryManager.loadIsMusicOn()));
+                musicSettingView.setText("Музыка: " + translateStateToText(MemoryManager.loadIsMusicOn()));
                 myGdxGame.audioManager.updateMusicFlag();
             }
             if (soundSettingView.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
                 MemoryManager.saveSoundSettings(!MemoryManager.loadIsSoundOn());
-                soundSettingView.setText("sound: " + translateStateToText(MemoryManager.loadIsSoundOn()));
+                soundSettingView.setText("Звуки: " + translateStateToText(MemoryManager.loadIsSoundOn()));
                 myGdxGame.audioManager.updateSoundFlag();
             }
         }
     }
 
-    // Этот кусок кода отвечает за преобразование булевого флага в текст ON или OFF
+    // Этот кусок кода отвечает за преобразование булевого флага в текст «вкл» или «выкл»
     private String translateStateToText(boolean state) {
-        return state ? "ON" : "OFF";
+        return state ? "вкл" : "выкл";
     }
 }

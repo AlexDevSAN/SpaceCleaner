@@ -23,6 +23,7 @@ public class ButtonView extends View {
         this.bitmapFont = font;
 
         texture = new Texture(texturePath);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         GlyphLayout glyphLayout = new GlyphLayout(bitmapFont, text);
         float textWidth = glyphLayout.width;
@@ -35,6 +36,7 @@ public class ButtonView extends View {
     public ButtonView(float x, float y, float width, float height, String texturePath) {
         super(x, y, width, height);
         texture = new Texture(texturePath);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
     }
 
     @Override

@@ -31,6 +31,16 @@ public class MemoryManager {
         return preferences.getBoolean("isMusicOn", true);
     }
 
+    // Этот кусок кода отвечает за сохранение и чтение того, сколько планет на карте уже открыто (сначала одна)
+    public static void saveOpenedLevels(int count) {
+        preferences.putInteger("openedLevels", count);
+        preferences.flush();
+    }
+
+    public static int loadOpenedLevels() {
+        return preferences.getInteger("openedLevels", 1);
+    }
+
     // Этот кусок кода отвечает за сохранение и чтение таблицы рекордов в формате JSON
     public static void saveTableOfRecords(ArrayList<Integer> table) {
         Json json = new Json();

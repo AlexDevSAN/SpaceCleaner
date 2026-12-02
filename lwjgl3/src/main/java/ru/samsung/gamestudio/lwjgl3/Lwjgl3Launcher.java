@@ -18,7 +18,7 @@ public class Lwjgl3Launcher {
     private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
         Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
         // Этот кусок кода отвечает за заголовок, FPS и размер окна на ПК
-        configuration.setTitle("Space cleaner");
+        configuration.setTitle("Космический уборщик");
         configuration.setForegroundFPS(60);
         configuration.setWindowedMode(GameSettings.SCREEN_WIDTH / 2, GameSettings.SCREEN_HEIGHT / 2);
         configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
