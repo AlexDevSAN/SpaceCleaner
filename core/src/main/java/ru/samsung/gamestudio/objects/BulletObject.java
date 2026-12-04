@@ -10,9 +10,10 @@ public class BulletObject extends GameObject {
     public boolean wasHit;
 
     // Этот кусок кода отвечает за создание пули, задание её скорости и бита категории
-    public BulletObject(int x, int y, int width, int height, String texturePath, World world) {
+    // velocityX - скорость вбок: у обычной пули 0, у крайних пуль тройного выстрела - влево или вправо
+    public BulletObject(int x, int y, int width, int height, String texturePath, float velocityX, World world) {
         super(texturePath, x, y, width, height, GameSettings.BULLET_BIT, world);
-        body.setLinearVelocity(new Vector2(0, GameSettings.BULLET_VELOCITY));
+        body.setLinearVelocity(new Vector2(velocityX, GameSettings.BULLET_VELOCITY));
         body.setBullet(true);
         wasHit = false;
     }

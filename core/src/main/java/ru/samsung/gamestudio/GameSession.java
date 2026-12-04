@@ -14,6 +14,7 @@ public class GameSession {
     long pauseStartTime;
     long trashCoolDown;
     private int score;
+    private int bonusScore;
     int destructedTrashNumber;
 
     public GameSession() {
@@ -24,6 +25,7 @@ public class GameSession {
         this.trashCoolDown = trashCoolDown;
         state = GameState.PLAYING;
         score = 0;
+        bonusScore = 0;
         destructedTrashNumber = 0;
         sessionStartTime = TimeUtils.millis();
         nextTrashSpawnTime = sessionStartTime + (long) (trashCoolDown * getTrashPeriodCoolDown());
@@ -75,26 +77,37 @@ public class GameSession {
     }
 
     public void updateScore() {
-        score = (int) (TimeUtils.millis() - sessionStartTime) / 100 + destructedTrashNumber * 100;
+        // Math.max не даёт очкам уйти в минус, если штраф за Мусю больше набранного
+        score = Math.max(0, (int) (TimeUtils.millis() - sessionStartTime) / 100 + destructedTrashNumber * 100 + bonusScore);
     }
 
     public int getScore() {
         return score;
     }
 
-    // Этот кусок кода отвечает за проверку, прошла ли минута уровня (время на паузе не считается, его вычитает resumeGame)
-    public boolean isLevelComplete() {
-        return TimeUtils.millis() - sessionStartTime >= GameSettings.LEVEL_DURATION;
+    // Этот кусок кода отвечает за награду сверх обычных очков, например за победу над боссом
+    public void addBonus(int points) {
+        bonusScore += points;
     }
 
-    // Этот кусок кода отвечает за долю пройденного уровня от 0 до 1, она нужна полоске сверху
-    public float getLevelProgress() {
-        return Math.min(1f, (float) (TimeUtils.millis() - sessionStartTime) / GameSettings.LEVEL_DURATION);
+    // Этот кусок кода отвечает за время игры на уровне без пауз: resumeGame сдвигает sessionStartTime на длину паузы
+    public long getPlayTime() {
+        return TimeUtils.millis() - sessionStartTime;
+    }
+
+    // Этот кусок кода отвечает за проверку, прошла ли минута и пора ли прилетать боссу
+    public boolean isBossTime() {
+        return getPlayTime() >= GameSettings.TIME_TO_BOSS;
+    }
+
+    // Этот кусок кода отвечает за долю пути до босса от 0 до 1, она нужна полоске сверху
+    public float getProgressToBoss() {
+        return Math.min(1f, (float) getPlayTime() / GameSettings.TIME_TO_BOSS);
     }
 
     // Этот кусок кода отвечает за проверку, показывать ли ещё название уровня в начале
     public boolean isLevelTitleVisible() {
-        return TimeUtils.millis() - sessionStartTime < GameSettings.LEVEL_TITLE_DURATION;
+        return getPlayTime() < GameSettings.LEVEL_TITLE_DURATION;
     }
 
     // Этот кусок кода отвечает за проверку, пора ли создавать новый объект мусора

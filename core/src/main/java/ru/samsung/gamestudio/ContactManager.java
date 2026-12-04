@@ -7,6 +7,7 @@ import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 import com.badlogic.gdx.physics.box2d.World;
 import ru.samsung.gamestudio.objects.GameObject;
+import ru.samsung.gamestudio.objects.MusyaObject;
 
 public class ContactManager {
 
@@ -30,10 +31,30 @@ public class ContactManager {
                 if (cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.BULLET_BIT
                     || cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.BULLET_BIT
                     || cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.SHIP_BIT
-                    || cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.SHIP_BIT) {
+                    || cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.SHIP_BIT
+                    || cDef == GameSettings.BOSS_BIT && cDef2 == GameSettings.BULLET_BIT
+                    || cDef2 == GameSettings.BOSS_BIT && cDef == GameSettings.BULLET_BIT
+                    || cDef == GameSettings.MUSYA_BIT && cDef2 == GameSettings.BULLET_BIT
+                    || cDef2 == GameSettings.MUSYA_BIT && cDef == GameSettings.BULLET_BIT) {
 
                     ((GameObject) fixA.getUserData()).hit();
                     ((GameObject) fixB.getUserData()).hit();
+                }
+
+                // Этот кусок кода отвечает за пойманный бонус: hit() только у бонуса, корабль от бонуса жизнь не теряет
+                if (cDef == GameSettings.BONUS_BIT && cDef2 == GameSettings.SHIP_BIT) {
+                    ((GameObject) fixA.getUserData()).hit();
+                }
+                if (cDef2 == GameSettings.BONUS_BIT && cDef == GameSettings.SHIP_BIT) {
+                    ((GameObject) fixB.getUserData()).hit();
+                }
+
+                // Этот кусок кода отвечает за Мусю, которую поймал корабль: у неё вызываем rescue(), а не hit(), это не попадание
+                if (cDef == GameSettings.MUSYA_BIT && cDef2 == GameSettings.SHIP_BIT) {
+                    ((MusyaObject) fixA.getUserData()).rescue();
+                }
+                if (cDef2 == GameSettings.MUSYA_BIT && cDef == GameSettings.SHIP_BIT) {
+                    ((MusyaObject) fixB.getUserData()).rescue();
                 }
             }
 

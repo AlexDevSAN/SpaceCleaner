@@ -9,8 +9,10 @@ import ru.samsung.gamestudio.GameSettings;
 
 public class ShipObject extends GameObject {
 
-    // Этот кусок кода отвечает за время последнего выстрела и количество жизней корабля
+    // Этот кусок кода отвечает за время последнего выстрела, время последнего удара и количество жизней корабля
     long lastShotTime;
+    long lastHitTime;
+    long shieldEndTime;
     int livesLeft;
 
     // Этот кусок кода отвечает за создание корабля, установку бита категории и начальных жизней
@@ -41,9 +43,11 @@ public class ShipObject extends GameObject {
         }
     }
 
+    // Этот кусок кода отвечает за мигание после удара: пока корабль неуязвим, через каждые 0,1 с его не рисуем
     @Override
     public void draw(SpriteBatch batch) {
         putInFrame();
+        if (isInvulnerable() && TimeUtils.millis() / 100 % 2 == 0) return;
         super.draw(batch);
     }
 
@@ -67,10 +71,31 @@ public class ShipObject extends GameObject {
         return false;
     }
 
-    // Этот кусок кода отвечает за уменьшение жизней при попадании и проверку, жив ли корабль
+    // Этот кусок кода отвечает за неуязвимость: прошло ли меньше полутора секунд после последнего удара
+    public boolean isInvulnerable() {
+        return TimeUtils.millis() - lastHitTime < GameSettings.SHIP_INVULNERABILITY_TIME;
+    }
+
+    // Этот кусок кода отвечает за щит из бонуса: SHIELD_TIME миллисекунд удары не отнимают жизни
+    public void activateShield() {
+        shieldEndTime = TimeUtils.millis() + GameSettings.SHIELD_TIME;
+    }
+
+    public boolean hasShield() {
+        return TimeUtils.millis() < shieldEndTime;
+    }
+
+    // Этот кусок кода отвечает за лишнюю жизнь из бонуса, но не больше трёх
+    public void addLife() {
+        if (livesLeft < GameSettings.MAX_LIVES) livesLeft += 1;
+    }
+
+    // Этот кусок кода отвечает за уменьшение жизней при попадании и проверку, жив ли корабль (неуязвимый или со щитом удар не замечает)
     @Override
     public void hit() {
+        if (isInvulnerable() || hasShield()) return;
         livesLeft -= 1;
+        lastHitTime = TimeUtils.millis();
     }
 
     public boolean isAlive() {

@@ -44,6 +44,34 @@ public class GameResources {
         "textures/level5_bg.png"
     };
 
+    // Этот кусок кода отвечает за картинки пяти боссов, их снарядов (номер как у планеты) и красной полоски здоровья
+    public static final String[] BOSS_IMG_PATHS = {
+        "textures/boss1.png",
+        "textures/boss2.png",
+        "textures/boss3.png",
+        "textures/boss4.png",
+        "textures/boss5.png"
+    };
+    public static final String[] BOSS_SHOT_IMG_PATHS = {
+        "textures/shot_milk.png",
+        "textures/shot_smoke.png",
+        "textures/shot_ball.png",
+        "textures/shot_shell.png",
+        "textures/shot_x.png"
+    };
+    public static final String BOSS_HP_FILL_IMG_PATH = "textures/boss_hp_fill.png";
+
+    // Этот кусок кода отвечает за картинки бонусов (порядок как в BonusType) и пузыря щита вокруг корабля
+    public static final String[] BONUS_IMG_PATHS = {
+        "textures/bonus_shield.png",
+        "textures/bonus_triple.png",
+        "textures/bonus_life.png"
+    };
+    public static final String SHIELD_IMG_PATH = "textures/shield.png";
+
+    // Этот кусок кода отвечает за картинку Муси в космическом шлеме
+    public static final String MUSYA_IMG_PATH = "textures/musya.png";
+
     // Этот кусок кода отвечает за хранение путей к музыке и звуковым эффектам
     public static final String BACKGROUND_MUSIC_PATH = "sounds/background_music.mp3";
     public static final String SHOOT_SOUND_PATH = "sounds/shoot.mp3";
