@@ -5,5 +5,6 @@ public enum GameState {
     PLAYING,
     PAUSED,
     ENDED,
-    LEVEL_COMPLETE
+    LEVEL_COMPLETE,
+    INSANITY
 }

@@ -30,8 +30,6 @@ public class ContactManager {
 
                 if (cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.BULLET_BIT
                     || cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.BULLET_BIT
-                    || cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.SHIP_BIT
-                    || cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.SHIP_BIT
                     || cDef == GameSettings.BOSS_BIT && cDef2 == GameSettings.BULLET_BIT
                     || cDef2 == GameSettings.BOSS_BIT && cDef == GameSettings.BULLET_BIT
                     || cDef == GameSettings.MUSYA_BIT && cDef2 == GameSettings.BULLET_BIT
@@ -39,6 +37,17 @@ public class ContactManager {
 
                     ((GameObject) fixA.getUserData()).hit();
                     ((GameObject) fixB.getUserData()).hit();
+                }
+
+                // Этот кусок кода отвечает за мусор или снаряд, врезавшийся в корабль: у корабля hit() (минус жизнь), у мусора crash() -
+                // он разбивается без очков, иначе неуязвимым кораблём можно было бы таранить мусор ради очков
+                if (cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.SHIP_BIT) {
+                    ((GameObject) fixA.getUserData()).crash();
+                    ((GameObject) fixB.getUserData()).hit();
+                }
+                if (cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.SHIP_BIT) {
+                    ((GameObject) fixB.getUserData()).crash();
+                    ((GameObject) fixA.getUserData()).hit();
                 }
 
                 // Этот кусок кода отвечает за пойманный бонус: hit() только у бонуса, корабль от бонуса жизнь не теряет

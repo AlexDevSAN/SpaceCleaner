@@ -38,6 +38,9 @@ public class GameSettings {
     public static final short BONUS_BIT = 16;
     public static final short MUSYA_BIT = 32;
 
+    // Этот кусок кода отвечает за то, сколько лучших результатов хранит и показывает таблица рекордов
+    public static final int RECORDS_COUNT = 5;
+
     // Этот кусок кода отвечает за уровни: сколько их, через сколько прилетает босс и сколько видно название уровня
     public static final int LEVEL_COUNT = 5;
     public static final long TIME_TO_BOSS = 60000;
@@ -103,5 +106,32 @@ public class GameSettings {
 
     // Этот кусок кода отвечает за то, сколько видна всплывающая надпись («Муся спасена!», «Мяу!»)
     public static final long POPUP_TIME = 1500;
+
+    // Этот кусок кода отвечает за осколки: сколько мест для них, сколько кадров живёт осколок, его размер и сколько их от мусора, снаряда и босса
+    public static final int DEBRIS_MAX = 80;
+    public static final int DEBRIS_LIFE = 30;
+    public static final int DEBRIS_SIZE = 20;
+    public static final int DEBRIS_FROM_TRASH = 8;
+    public static final int DEBRIS_FROM_SHOT = 5;
+    public static final int DEBRIS_FROM_BOSS = 40;
+
+    // Этот кусок кода отвечает за тряску экрана: сколько миллисекунд и на сколько пикселей при ударе по кораблю и при победе над боссом
+    public static final long SHAKE_TIME = 300;
+    public static final int SHAKE_POWER = 8;
+    public static final long BOSS_SHAKE_TIME = 600;
+    public static final int BOSS_SHAKE_POWER = 14;
+
+    // Этот кусок кода отвечает за паузу между победой над боссом и окном «Уровень пройден»: секунда, чтобы увидеть взрыв
+    public static final long VICTORY_DELAY = 1000;
+
+    // Этот кусок кода отвечает за пасхалку с безумием: после скольких поражений подряд на одном боссе прилетает пришелец
+    public static final int INSANITY_LOSSES = 3;
+
+    // Этот кусок кода отвечает за пришельца: размер, откуда он прилетает, где висит, с какой скоростью летит и где его субтитры
+    public static final int ALIEN_SIZE = 300;
+    public static final int ALIEN_START_Y = 1500;
+    public static final int ALIEN_Y = 800;
+    public static final int ALIEN_SPEED = 12;
+    public static final int ALIEN_TEXT_Y = 560;
 
 }

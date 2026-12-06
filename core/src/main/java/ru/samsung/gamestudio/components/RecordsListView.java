@@ -16,9 +16,8 @@ public class RecordsListView extends TextView {
     // Этот кусок кода отвечает за формирование строки топ-5 рекордов и центрирование по экрану
     public void setRecords(ArrayList<Integer> recordsList) {
         text = "";
-        int countOfRows = Math.min(recordsList.size(), 5);
+        int countOfRows = Math.min(recordsList.size(), GameSettings.RECORDS_COUNT);
         for (int i = 0; i < countOfRows; i++) {
-            System.out.println(recordsList.get(i));
             text += (i + 1) + ". - " + recordsList.get(i) + "\n";
         }
 

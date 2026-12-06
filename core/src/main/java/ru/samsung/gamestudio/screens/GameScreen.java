@@ -16,7 +16,9 @@ import ru.samsung.gamestudio.GameSettings;
 import ru.samsung.gamestudio.GameState;
 import ru.samsung.gamestudio.MyGdxGame;
 import ru.samsung.gamestudio.components.ButtonView;
+import ru.samsung.gamestudio.components.DebrisView;
 import ru.samsung.gamestudio.components.ImageView;
+import ru.samsung.gamestudio.components.InsanityScene;
 import ru.samsung.gamestudio.components.LiveView;
 import ru.samsung.gamestudio.components.MovingBackgroundView;
 import ru.samsung.gamestudio.components.ProgressBarView;
@@ -63,6 +65,24 @@ public class GameScreen extends ScreenAdapter {
     MusyaObject musyaObject;
     TextView popupView;
     long popupEndTime;
+
+    // Этот кусок кода отвечает за осколки взрывов, тряску экрана (до какого времени и с какой силой) и прошлое число жизней
+    DebrisView debrisView;
+    long shakeEndTime;
+    int shakePower;
+    int lastLives;
+
+    // Этот кусок кода отвечает за время, когда после победы над боссом покажется окно «Уровень пройден» (0 - пока не победили)
+    long finishTime;
+
+    // Этот кусок кода отвечает за пасхалку с безумием: сцена, сколько раз подряд и какому боссу проиграли, сколько ему оставалось,
+    // показана ли уже сцена в этот запуск игры и включён ли «безумный» красный корабль
+    InsanityScene insanityScene;
+    int bossLosses;
+    int bossLossLevel;
+    int lastBossHpLeft;
+    boolean insanityShown;
+    boolean madMode;
 
     // Этот кусок кода отвечает за элементы интерфейса игрового экрана
     MovingBackgroundView backgroundView;
@@ -133,6 +153,9 @@ public class GameScreen extends ScreenAdapter {
         // Этот кусок кода отвечает за пузырь щита: его рисуем вокруг корабля, пока щит действует
         shieldView = new ImageView(0, 0, GameSettings.SHIELD_SIZE, GameSettings.SHIELD_SIZE, GameResources.SHIELD_IMG_PATH);
         popupView = new TextView(myGdxGame.largeWhiteFont, 0, 0, "");
+        debrisView = new DebrisView(GameResources.DEBRIS_IMG_PATHS);
+        insanityScene = new InsanityScene(myGdxGame.commonWhiteFont);
+        bossLossLevel = -1;
 
         fullBlackoutView = new ImageView(0, 0, GameResources.BLACKOUT_FULL_IMG_PATH);
         pauseTextView = new TextView(myGdxGame.largeWhiteFont, 0, 842, "Пауза");
@@ -164,15 +187,33 @@ public class GameScreen extends ScreenAdapter {
         restartGame(false);
     }
 
+    // Этот кусок кода отвечает за уход с экрана: камера общая для всех экранов, поэтому возвращаем её на место, если шла тряска
+    @Override
+    public void hide() {
+        shakeEndTime = 0;
+        myGdxGame.camera.position.set(GameSettings.SCREEN_WIDTH / 2f, GameSettings.SCREEN_HEIGHT / 2f, 0);
+        myGdxGame.camera.update();
+    }
+
     @Override
     public void render(float delta) {
         handleInput();
+
+        // Этот кусок кода отвечает за сцену с пришельцем: корабль летает и стреляет, а время игры стоит
+        if (gameSession.state == GameState.INSANITY) {
+            updateInsanity();
+        }
 
         // Этот кусок кода отвечает за обновление логики, счёта и проверку проигрыша в активном состоянии
         if (gameSession.state == GameState.PLAYING) {
             // Этот кусок кода отвечает за две части уровня: сначала минута мусора, потом бой с боссом
             if (isBossPhase) {
-                updateBoss();
+                // пока босс жив, идёт бой; после победы ждём finishTime и показываем окно
+                if (bossObject != null) {
+                    updateBoss();
+                } else if (finishTime > 0 && TimeUtils.millis() >= finishTime) {
+                    finishLevel();
+                }
             } else {
                 if (gameSession.shouldSpawnTrash()) spawnTrash();
                 if (gameSession.isBossTime()) startBoss();
@@ -184,10 +225,11 @@ public class GameScreen extends ScreenAdapter {
                 if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.shootSound.play();
             }
 
-            // Этот кусок кода отвечает за проигрыш: если в этом же кадре победили босса, уровень уже пройден, и проверку пропускаем
+            // Этот кусок кода отвечает за проигрыш: если в этом же кадре уровень уже пройден, проверку пропускаем
             if (gameSession.state == GameState.PLAYING && !shipObject.isAlive()) {
                 gameSession.endGame();
                 diedOnBoss = isBossPhase;
+                if (bossObject != null) registerBossLoss();
                 recordsListView.setRecords(MemoryManager.loadRecordsTable());
             }
 
@@ -200,6 +242,12 @@ public class GameScreen extends ScreenAdapter {
             gameSession.updateScore();
             scoreTextView.setText("Очки: " + gameSession.getScore());
             liveView.setLeftLives(shipObject.getLiveLeft());
+            debrisView.update();
+            // Этот кусок кода отвечает за удар по кораблю: жизней стало меньше, чем в прошлом кадре, - трясём экран
+            if (shipObject.getLiveLeft() < lastLives) {
+                shake(GameSettings.SHAKE_TIME, GameSettings.SHAKE_POWER);
+            }
+            lastLives = shipObject.getLiveLeft();
 
             myGdxGame.stepWorld();
         }
@@ -256,7 +304,8 @@ public class GameScreen extends ScreenAdapter {
                 shipObject.activateShield();
                 break;
             case TRIPLE_SHOT:
-                tripleShotEndTime = TimeUtils.millis() + GameSettings.TRIPLE_SHOT_TIME;
+                // берём большее время: бонус не должен укоротить тройной выстрел-награду от пришельца
+                tripleShotEndTime = Math.max(tripleShotEndTime, TimeUtils.millis() + GameSettings.TRIPLE_SHOT_TIME);
                 break;
             case LIFE:
                 shipObject.addLife();
@@ -312,14 +361,57 @@ public class GameScreen extends ScreenAdapter {
         trashArray.add(trashObject);
     }
 
-    // Этот кусок кода отвечает за начало боя: мусор больше не появляется, а сверху выезжает босс этой планеты
+    // Этот кусок кода отвечает за начало боя: мусор больше не появляется; если это поражение подряд номер три, сначала прилетает пришелец
     private void startBoss() {
-        int level = myGdxGame.currentLevel;
         isBossPhase = true;
+        if (bossLosses >= GameSettings.INSANITY_LOSSES && bossLossLevel == myGdxGame.currentLevel && !insanityShown) {
+            gameSession.startScene();
+            insanityScene.start(lastBossHpLeft);
+        } else {
+            createBoss();
+        }
+    }
+
+    // Этот кусок кода отвечает за босса этой планеты: он выезжает сверху, пока видно его имя, полоска здоровья полная
+    private void createBoss() {
+        int level = myGdxGame.currentLevel;
         bossObject = new BossObject(level, GameResources.BOSS_IMG_PATHS[level], myGdxGame.world);
         bossTitleView.setText("Босс: " + GameSettings.LEVEL_BOSS_NAMES[level]);
         bossTitleView.setPosition((GameSettings.SCREEN_WIDTH - bossTitleView.getWidth()) / 2, 820);
         bossHpView.setProgress(1);
+    }
+
+    // Этот кусок кода отвечает за сцену с пришельцем в каждом кадре: корабль стреляет, реплики идут, на «Держи» корабль становится
+    // красным и стреляет тройными до конца попытки, а когда пришелец улетает, время игры идёт дальше и выезжает босс
+    private void updateInsanity() {
+        if (shipObject.needToShoot()) {
+            shoot();
+            if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.shootSound.play();
+        }
+        updateBullets();
+        insanityScene.update();
+        if (insanityScene.isRewardTime() && !madMode) {
+            madMode = true;
+            tripleShotEndTime = Long.MAX_VALUE;
+        }
+        if (insanityScene.isFinished()) {
+            gameSession.endScene();
+            insanityShown = true;
+            bossLosses = 0;
+            createBoss();
+        }
+        myGdxGame.stepWorld();
+    }
+
+    // Этот кусок кода отвечает за подсчёт поражений подряд на одном и том же боссе и за то, сколько ему оставалось до смерти
+    private void registerBossLoss() {
+        if (bossLossLevel == myGdxGame.currentLevel) {
+            bossLosses += 1;
+        } else {
+            bossLossLevel = myGdxGame.currentLevel;
+            bossLosses = 1;
+        }
+        lastBossHpLeft = bossObject.getHp();
     }
 
     // Этот кусок кода отвечает за бой с боссом в каждом кадре: движение, броски, полоска здоровья и победа
@@ -378,15 +470,24 @@ public class GameScreen extends ScreenAdapter {
         bossShotArray.add(new BossShotObject(x, y, texturePath, velocityX, velocityY, myGdxGame.world));
     }
 
-    // Этот кусок кода отвечает за победу над боссом: убираем его и снаряды, даём награду и показываем окно «Уровень пройден»
+    // Этот кусок кода отвечает за тряску экрана: time миллисекунд камера дрожит на power пикселей
+    private void shake(long time, int power) {
+        shakeEndTime = TimeUtils.millis() + time;
+        shakePower = power;
+    }
+
+    // Этот кусок кода отвечает за победу над боссом: взрыв и тряска, убираем его и снаряды, даём награду, а через секунду будет окно «Уровень пройден»
     private void defeatBoss() {
+        debrisView.burst(bossObject.getX(), bossObject.getY(), GameSettings.DEBRIS_FROM_BOSS);
+        shake(GameSettings.BOSS_SHAKE_TIME, GameSettings.BOSS_SHAKE_POWER);
         myGdxGame.world.destroyBody(bossObject.body);
         bossObject.dispose();
         bossObject = null;
         clearBossShots();
         gameSession.addBonus(GameSettings.BOSS_BONUS);
         if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.explosionSound.play();
-        finishLevel();
+        finishTime = TimeUtils.millis() + GameSettings.VICTORY_DELAY;
+        bossLosses = 0;
     }
 
     // Этот кусок кода отвечает за обработку нажатий во всех состояниях игры (игра, пауза, проигрыш, уровень пройден)
@@ -400,6 +501,12 @@ public class GameScreen extends ScreenAdapter {
                         gameSession.pauseGame();
                     }
                     shipObject.move(myGdxGame.touch);
+                    break;
+
+                // Этот кусок кода отвечает за сцену с пришельцем: корабль можно водить, а новое нажатие листает реплики
+                case INSANITY:
+                    shipObject.move(myGdxGame.touch);
+                    if (Gdx.input.justTouched()) insanityScene.next();
                     break;
 
                 case PAUSED:
@@ -451,9 +558,13 @@ public class GameScreen extends ScreenAdapter {
             boolean hasToBeDestroyed = !trashArray.get(i).isAlive() || !trashArray.get(i).isInFrame();
 
             if (!trashArray.get(i).isAlive()) {
-                gameSession.destructionRegistration();
+                // очки и бонус только за мусор, сбитый пулей; врезавшийся в корабль просто разлетается на осколки
+                if (!trashArray.get(i).isCrashed()) {
+                    gameSession.destructionRegistration();
+                    dropBonus(trashArray.get(i).getX(), trashArray.get(i).getY(), GameSettings.BONUS_CHANCE_FROM_TRASH);
+                }
                 if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.explosionSound.play(0.2f);
-                dropBonus(trashArray.get(i).getX(), trashArray.get(i).getY(), GameSettings.BONUS_CHANCE_FROM_TRASH);
+                debrisView.burst(trashArray.get(i).getX(), trashArray.get(i).getY(), GameSettings.DEBRIS_FROM_TRASH);
             }
 
             if (hasToBeDestroyed) {
@@ -480,7 +591,10 @@ public class GameScreen extends ScreenAdapter {
     private void updateBossShots() {
         for (int i = 0; i < bossShotArray.size(); i++) {
             if (!bossShotArray.get(i).isAlive()) {
-                dropBonus(bossShotArray.get(i).getX(), bossShotArray.get(i).getY(), GameSettings.BONUS_CHANCE_FROM_BOSS_SHOT);
+                if (!bossShotArray.get(i).isCrashed()) {
+                    dropBonus(bossShotArray.get(i).getX(), bossShotArray.get(i).getY(), GameSettings.BONUS_CHANCE_FROM_BOSS_SHOT);
+                }
+                debrisView.burst(bossShotArray.get(i).getX(), bossShotArray.get(i).getY(), GameSettings.DEBRIS_FROM_SHOT);
             }
             if (!bossShotArray.get(i).isAlive() || !bossShotArray.get(i).isInFrame()) {
                 myGdxGame.world.destroyBody(bossShotArray.get(i).body);
@@ -501,6 +615,16 @@ public class GameScreen extends ScreenAdapter {
 
     // Этот кусок кода отвечает за отрисовку игровых объектов, интерфейса, окна паузы, рекордов и окна «Уровень пройден»
     private void draw() {
+        // Этот кусок кода отвечает за тряску: пока она идёт, камера каждый кадр сдвигается в случайную сторону, потом встаёт на место
+        if (TimeUtils.millis() < shakeEndTime) {
+            myGdxGame.camera.position.set(
+                GameSettings.SCREEN_WIDTH / 2f + random.nextInt(2 * shakePower + 1) - shakePower,
+                GameSettings.SCREEN_HEIGHT / 2f + random.nextInt(2 * shakePower + 1) - shakePower,
+                0
+            );
+        } else {
+            myGdxGame.camera.position.set(GameSettings.SCREEN_WIDTH / 2f, GameSettings.SCREEN_HEIGHT / 2f, 0);
+        }
         myGdxGame.camera.update();
         myGdxGame.batch.setProjectionMatrix(myGdxGame.camera.combined);
         ScreenUtils.clear(Color.CLEAR);
@@ -512,19 +636,25 @@ public class GameScreen extends ScreenAdapter {
         for (BonusObject bonus : bonusArray) bonus.draw(myGdxGame.batch);
         if (musyaObject != null) musyaObject.draw(myGdxGame.batch);
         if (bossObject != null) bossObject.draw(myGdxGame.batch);
+        // Этот кусок кода отвечает за «безумный» корабль после пасхалки: рисуем его красноватым
+        if (madMode) myGdxGame.batch.setColor(1f, 0.55f, 0.55f, 1f);
         shipObject.draw(myGdxGame.batch);
+        myGdxGame.batch.setColor(Color.WHITE);
         // Этот кусок кода отвечает за пузырь щита: его центр ставим в центр корабля
         if (shipObject.hasShield()) {
             shieldView.setPosition(shipObject.getX() - GameSettings.SHIELD_SIZE / 2, shipObject.getY() - GameSettings.SHIELD_SIZE / 2);
             shieldView.draw(myGdxGame.batch);
         }
         for (BulletObject bullet : bulletArray) bullet.draw(myGdxGame.batch);
+        debrisView.draw(myGdxGame.batch);
+        if (gameSession.state == GameState.INSANITY) insanityScene.draw(myGdxGame.batch);
         topBlackoutView.draw(myGdxGame.batch);
         scoreTextView.draw(myGdxGame.batch);
         liveView.draw(myGdxGame.batch);
         pauseButton.draw(myGdxGame.batch);
         if (isBossPhase) {
-            bossHpView.draw(myGdxGame.batch);
+            // красную полоску показываем, только пока босс на экране (её нет во время сцены с пришельцем и после победы)
+            if (bossObject != null) bossHpView.draw(myGdxGame.batch);
         } else {
             levelProgressView.draw(myGdxGame.batch);
         }
@@ -598,6 +728,10 @@ public class GameScreen extends ScreenAdapter {
         tripleShotEndTime = 0;
         if (musyaObject != null) removeMusya();
         popupEndTime = 0;
+        debrisView.clear();
+        shakeEndTime = 0;
+        finishTime = 0;
+        madMode = false;
 
         if (shipObject != null) {
             myGdxGame.world.destroyBody(shipObject.body);
@@ -610,6 +744,8 @@ public class GameScreen extends ScreenAdapter {
             GameResources.SHIP_IMG_PATH,
             myGdxGame.world
         );
+        lastLives = shipObject.getLiveLeft();
+        liveView.setLeftLives(shipObject.getLiveLeft());
 
         // Этот кусок кода отвечает за настройки выбранного уровня: фон, название по центру и частоту мусора
         int level = myGdxGame.currentLevel;
@@ -621,6 +757,8 @@ public class GameScreen extends ScreenAdapter {
         diedOnBoss = false;
 
         gameSession.startGame(GameSettings.LEVEL_TRASH_COOL_DOWN[level]);
+        // счёт показываем сразу: во время сцены с пришельцем он не обновляется
+        scoreTextView.setText("Очки: " + gameSession.getScore());
         if (fromBoss) {
             startBoss();
         }

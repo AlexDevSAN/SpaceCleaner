@@ -74,8 +74,14 @@ public class MyGdxGame extends Game {
         }
     }
 
+    // Этот кусок кода отвечает за освобождение памяти при выходе: batch, шрифты, музыка и звуки, физический мир
     @Override
     public void dispose() {
         batch.dispose();
+        commonWhiteFont.dispose();
+        largeWhiteFont.dispose();
+        commonBlackFont.dispose();
+        audioManager.dispose();
+        world.dispose();
     }
 }

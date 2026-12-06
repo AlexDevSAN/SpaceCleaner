@@ -40,7 +40,20 @@ public class GameSession {
     // Этот кусок кода отвечает за выход из паузы и корректировку времени старта сессии
     public void resumeGame() {
         state = GameState.PLAYING;
-        sessionStartTime += TimeUtils.millis() - pauseStartTime;
+        long pauseLength = TimeUtils.millis() - pauseStartTime;
+        sessionStartTime += pauseLength;
+        // время следующего мусора тоже сдвигаем, иначе после долгой паузы мусор вылетал бы сразу
+        nextTrashSpawnTime += pauseLength;
+    }
+
+    // Этот кусок кода отвечает за сцену с пришельцем: время игры на это время замирает, как на паузе
+    public void startScene() {
+        state = GameState.INSANITY;
+        pauseStartTime = TimeUtils.millis();
+    }
+
+    public void endScene() {
+        resumeGame();
     }
 
     // Этот кусок кода отвечает за завершение игры и сохранение результата в таблицу рекордов
@@ -68,6 +81,10 @@ public class GameSession {
             if (recordsTable.get(foundIdx) < getScore()) break;
         }
         recordsTable.add(foundIdx, getScore());
+        // храним только лучшие RECORDS_COUNT результатов, чтобы таблица не росла без конца
+        while (recordsTable.size() > GameSettings.RECORDS_COUNT) {
+            recordsTable.remove(recordsTable.size() - 1);
+        }
         MemoryManager.saveTableOfRecords(recordsTable);
     }
 

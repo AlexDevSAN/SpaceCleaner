@@ -72,6 +72,17 @@ public class GameResources {
     // Этот кусок кода отвечает за картинку Муси в космическом шлеме
     public static final String MUSYA_IMG_PATH = "textures/musya.png";
 
+    // Этот кусок кода отвечает за картинку пришельца из пасхалки с безумием
+    public static final String ALIEN_IMG_PATH = "textures/alien.png";
+
+    // Этот кусок кода отвечает за картинки осколков: пластилиновые крошки четырёх цветов
+    public static final String[] DEBRIS_IMG_PATHS = {
+        "textures/debris1.png",
+        "textures/debris2.png",
+        "textures/debris3.png",
+        "textures/debris4.png"
+    };
+
     // Этот кусок кода отвечает за хранение путей к музыке и звуковым эффектам
     public static final String BACKGROUND_MUSIC_PATH = "sounds/background_music.mp3";
     public static final String SHOOT_SOUND_PATH = "sounds/shoot.mp3";

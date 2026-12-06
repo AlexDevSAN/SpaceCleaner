@@ -39,4 +39,11 @@ public class AudioManager {
     public void updateSoundFlag() {
         isSoundOn = MemoryManager.loadIsSoundOn();
     }
+
+    // Этот кусок кода отвечает за освобождение музыки и звуков при выходе из игры
+    public void dispose() {
+        backgroundMusic.dispose();
+        shootSound.dispose();
+        explosionSound.dispose();
+    }
 }

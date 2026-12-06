@@ -11,6 +11,7 @@ public class TrashObject extends GameObject {
     // Этот кусок кода отвечает за отступ от краёв экрана и прочность мусора
     private static final int paddingHorizontal = 30;
     private int livesLeft;
+    private boolean crashed;
 
     // Этот кусок кода отвечает за создание мусора в случайном месте сверху и задание скорости падения (у каждого уровня своя)
     public TrashObject(int width, int height, String texturePath, int velocity, World world) {
@@ -40,5 +41,16 @@ public class TrashObject extends GameObject {
 
     public boolean isAlive() {
         return livesLeft > 0;
+    }
+
+    // Этот кусок кода отвечает за мусор, врезавшийся в корабль: он разбивается, но очков и бонуса за него не дают
+    @Override
+    public void crash() {
+        livesLeft -= 1;
+        crashed = true;
+    }
+
+    public boolean isCrashed() {
+        return crashed;
     }
 }

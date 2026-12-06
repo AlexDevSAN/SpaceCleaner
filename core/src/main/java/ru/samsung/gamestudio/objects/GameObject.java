@@ -83,6 +83,11 @@ public class GameObject {
     public void hit() {
     }
 
+    // Этот кусок кода отвечает за удар о корабль: обычно это то же самое, что hit(), а мусор и снаряды босса переопределяют метод
+    public void crash() {
+        hit();
+    }
+
     // Этот кусок кода отвечает за очистку текстуры из памяти
     public void dispose() {
         texture.dispose();

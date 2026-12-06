@@ -109,6 +109,11 @@ public class BossObject extends GameObject {
         return hp <= maxHp / 2;
     }
 
+    // Этот кусок кода отвечает за оставшееся здоровье: его называет пришелец из пасхалки
+    public int getHp() {
+        return hp;
+    }
+
     // Этот кусок кода отвечает за долю оставшегося здоровья от 0 до 1, она нужна красной полоске
     public float getHpProgress() {
         return (float) hp / maxHp;

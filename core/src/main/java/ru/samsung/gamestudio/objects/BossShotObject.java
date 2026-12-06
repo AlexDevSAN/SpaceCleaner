@@ -6,8 +6,9 @@ import ru.samsung.gamestudio.GameSettings;
 
 public class BossShotObject extends GameObject {
 
-    // Этот кусок кода отвечает за прочность снаряда: одной пули хватает, чтобы его сбить
+    // Этот кусок кода отвечает за прочность снаряда (одной пули хватает, чтобы его сбить) и за то, разбился ли он о корабль
     private int livesLeft;
+    private boolean crashed;
 
     // Этот кусок кода отвечает за снаряд босса: летит из точки (x, y) с заданной скоростью, а для столкновений считается мусором
     public BossShotObject(int x, int y, String texturePath, float velocityX, float velocityY, World world) {
@@ -23,7 +24,7 @@ public class BossShotObject extends GameObject {
             && getX() - width / 2 < GameSettings.SCREEN_WIDTH;
     }
 
-    // Этот кусок кода отвечает за попадание пули или удар о корабль: снаряд разрушается
+    // Этот кусок кода отвечает за попадание пули: снаряд разрушается
     @Override
     public void hit() {
         livesLeft -= 1;
@@ -31,5 +32,16 @@ public class BossShotObject extends GameObject {
 
     public boolean isAlive() {
         return livesLeft > 0;
+    }
+
+    // Этот кусок кода отвечает за снаряд, попавший в корабль: он разрушается, но бонус из него не выпадает
+    @Override
+    public void crash() {
+        livesLeft -= 1;
+        crashed = true;
+    }
+
+    public boolean isCrashed() {
+        return crashed;
     }
 }
