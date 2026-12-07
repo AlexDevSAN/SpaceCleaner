@@ -1,6 +1,7 @@
 package ru.samsung.gamestudio.objects;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.World;
@@ -17,7 +18,7 @@ public class BossObject extends GameObject {
     private BossAttack attack;
     private long throwCoolDown;
 
-    // Этот кусок кода отвечает за состояние босса: выезжает ли он ещё, куда едет, когда следующий бросок и мигает ли он сейчас
+    // Этот кусок кода отвечает за состояние босса: выезжает ли он ещё, куда едет, когда следующий бросок, мигает ли он сейчас и сколько уже было бросков (для атак по кругу)
     private boolean entering;
     private int direction;
     private long nextThrowTime;
@@ -25,8 +26,8 @@ public class BossObject extends GameObject {
     private int attackCounter;
 
     // Этот кусок кода отвечает за создание босса над экраном: потом он сам выезжает вниз на своё место
-    public BossObject(int level, String texturePath, World world) {
-        super(texturePath, GameSettings.SCREEN_WIDTH / 2, GameSettings.BOSS_START_Y, GameSettings.BOSS_WIDTH, GameSettings.BOSS_HEIGHT, GameSettings.BOSS_BIT, world);
+    public BossObject(int level, Texture texture, World world) {
+        super(texture, GameSettings.SCREEN_WIDTH / 2, GameSettings.BOSS_START_Y, GameSettings.BOSS_WIDTH, GameSettings.BOSS_HEIGHT, GameSettings.BOSS_BIT, world);
         // Этот кусок кода отвечает за вид тела: кинематическое тело едет с той скоростью, которую мы задали, и пули его не толкают
         body.setType(BodyDef.BodyType.KinematicBody);
         body.setLinearVelocity(0, -GameSettings.BOSS_ENTRY_VELOCITY);

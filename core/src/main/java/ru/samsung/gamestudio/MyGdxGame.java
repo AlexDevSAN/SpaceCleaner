@@ -32,7 +32,7 @@ public class MyGdxGame extends Game {
     public SettingsScreen settingsScreen;
     public MapScreen mapScreen;
 
-    // Этот кусок кода отвечает за номер выбранного на карте уровня: 0 — первая планета, 4 — пятая
+    // Этот кусок кода отвечает за номер выбранного на карте уровня: 0 это первая планета, 4 это пятая
     public int currentLevel;
 
     public AudioManager audioManager;
@@ -74,9 +74,10 @@ public class MyGdxGame extends Game {
         }
     }
 
-    // Этот кусок кода отвечает за освобождение памяти при выходе: batch, шрифты, музыка и звуки, физический мир
+    // Этот кусок кода отвечает за освобождение памяти при выходе: картинки игровых объектов, batch, шрифты, музыка и звуки, физический мир
     @Override
     public void dispose() {
+        gameScreen.dispose();
         batch.dispose();
         commonWhiteFont.dispose();
         largeWhiteFont.dispose();

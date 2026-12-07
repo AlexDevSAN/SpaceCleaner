@@ -21,14 +21,13 @@ public class GameObject {
     public Body body;
     Texture texture;
 
-    GameObject(String texturePath, int x, int y, int width, int height, short cBits, World world) {
+    GameObject(Texture texture, int x, int y, int width, int height, short cBits, World world) {
         this.width = width;
         this.height = height;
         this.cBits = cBits;
 
-        texture = new Texture(texturePath);
-        // Этот кусок кода отвечает за плавное сглаживание картинки при уменьшении, чтобы пластилин не рябил
-        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        // Этот кусок кода отвечает за картинку объекта: её один раз загружает GameScreen, а объект только рисует её
+        this.texture = texture;
         body = createBody(x, y, world);
     }
 
@@ -86,10 +85,5 @@ public class GameObject {
     // Этот кусок кода отвечает за удар о корабль: обычно это то же самое, что hit(), а мусор и снаряды босса переопределяют метод
     public void crash() {
         hit();
-    }
-
-    // Этот кусок кода отвечает за очистку текстуры из памяти
-    public void dispose() {
-        texture.dispose();
     }
 }

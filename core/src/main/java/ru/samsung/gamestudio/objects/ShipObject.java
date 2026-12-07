@@ -1,5 +1,6 @@
 package ru.samsung.gamestudio.objects;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
@@ -9,17 +10,17 @@ import ru.samsung.gamestudio.GameSettings;
 
 public class ShipObject extends GameObject {
 
-    // Этот кусок кода отвечает за время последнего выстрела, время последнего удара и количество жизней корабля
+    // Этот кусок кода отвечает за время последнего выстрела, время последнего удара, время конца щита и количество жизней корабля
     long lastShotTime;
     long lastHitTime;
     long shieldEndTime;
     int livesLeft;
 
     // Этот кусок кода отвечает за создание корабля, установку бита категории и начальных жизней
-    public ShipObject(int x, int y, int width, int height, String texturePath, World world) {
-        super(texturePath, x, y, width, height, GameSettings.SHIP_BIT, world);
+    public ShipObject(int x, int y, int width, int height, Texture texture, World world) {
+        super(texture, x, y, width, height, GameSettings.SHIP_BIT, world);
         body.setLinearDamping(10);
-        livesLeft = 3;
+        livesLeft = GameSettings.MAX_LIVES;
     }
 
     // Этот кусок кода отвечает за возврат текущего количества оставшихся жизней корабля
@@ -85,7 +86,14 @@ public class ShipObject extends GameObject {
         return TimeUtils.millis() < shieldEndTime;
     }
 
-    // Этот кусок кода отвечает за лишнюю жизнь из бонуса, но не больше трёх
+    // Этот кусок кода отвечает за паузу: щит и мигание после удара идут по обычным часам, поэтому после паузы
+    // сдвигаем их время на длину паузы, и пауза их не съедает
+    public void shiftTimers(long pauseLength) {
+        shieldEndTime += pauseLength;
+        lastHitTime += pauseLength;
+    }
+
+    // Этот кусок кода отвечает за лишнюю жизнь из бонуса или за спасённую Мусю, но не больше трёх
     public void addLife() {
         if (livesLeft < GameSettings.MAX_LIVES) livesLeft += 1;
     }

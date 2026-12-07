@@ -1,5 +1,6 @@
 package ru.samsung.gamestudio.objects;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import ru.samsung.gamestudio.GameSettings;
@@ -14,9 +15,9 @@ public class TrashObject extends GameObject {
     private boolean crashed;
 
     // Этот кусок кода отвечает за создание мусора в случайном месте сверху и задание скорости падения (у каждого уровня своя)
-    public TrashObject(int width, int height, String texturePath, int velocity, World world) {
+    public TrashObject(int width, int height, Texture texture, int velocity, World world) {
         super(
-            texturePath,
+            texture,
             width / 2 + paddingHorizontal + (new Random()).nextInt((GameSettings.SCREEN_WIDTH - 2 * paddingHorizontal - width)),
             GameSettings.SCREEN_HEIGHT + height / 2,
             width,

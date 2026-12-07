@@ -1,5 +1,6 @@
 package ru.samsung.gamestudio.objects;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import ru.samsung.gamestudio.GameSettings;
@@ -11,8 +12,8 @@ public class BossShotObject extends GameObject {
     private boolean crashed;
 
     // Этот кусок кода отвечает за снаряд босса: летит из точки (x, y) с заданной скоростью, а для столкновений считается мусором
-    public BossShotObject(int x, int y, String texturePath, float velocityX, float velocityY, World world) {
-        super(texturePath, x, y, GameSettings.BOSS_SHOT_SIZE, GameSettings.BOSS_SHOT_SIZE, GameSettings.TRASH_BIT, world);
+    public BossShotObject(int x, int y, Texture texture, float velocityX, float velocityY, World world) {
+        super(texture, x, y, GameSettings.BOSS_SHOT_SIZE, GameSettings.BOSS_SHOT_SIZE, GameSettings.TRASH_BIT, world);
         body.setLinearVelocity(new Vector2(velocityX, velocityY));
         livesLeft = 1;
     }

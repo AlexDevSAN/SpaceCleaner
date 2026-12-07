@@ -19,7 +19,7 @@ public class ProgressBarView extends View {
         progress = 0;
     }
 
-    // Этот кусок кода отвечает за то, какая часть полоски залита: 0 — пусто, 1 — вся
+    // Этот кусок кода отвечает за то, какая часть полоски залита: 0 значит пусто, 1 значит вся
     public void setProgress(float progress) {
         this.progress = Math.max(0, Math.min(1, progress));
     }

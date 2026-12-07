@@ -38,12 +38,14 @@ public class GameSession {
     }
 
     // Этот кусок кода отвечает за выход из паузы и корректировку времени старта сессии
-    public void resumeGame() {
+    // (метод возвращает длину паузы: на неё GameScreen сдвигает свои таймеры)
+    public long resumeGame() {
         state = GameState.PLAYING;
         long pauseLength = TimeUtils.millis() - pauseStartTime;
         sessionStartTime += pauseLength;
         // время следующего мусора тоже сдвигаем, иначе после долгой паузы мусор вылетал бы сразу
         nextTrashSpawnTime += pauseLength;
+        return pauseLength;
     }
 
     // Этот кусок кода отвечает за сцену с пришельцем: время игры на это время замирает, как на паузе

@@ -25,45 +25,42 @@ public class ContactManager {
                 Fixture fixA = contact.getFixtureA();
                 Fixture fixB = contact.getFixtureB();
 
+                // Этот кусок кода отвечает за порядок: Box2D отдаёт два тела в любом порядке, поэтому первым ставим то, у которого бит меньше.
+                // Тогда каждую пару проверяем один раз (биты: мусор 1, корабль 2, пуля 4, босс 8, бонус 16, Муся 32)
+                if (fixA.getFilterData().categoryBits > fixB.getFilterData().categoryBits) {
+                    Fixture fix = fixA;
+                    fixA = fixB;
+                    fixB = fix;
+                }
+
                 int cDef = fixA.getFilterData().categoryBits;
                 int cDef2 = fixB.getFilterData().categoryBits;
+                GameObject objectA = (GameObject) fixA.getUserData();
+                GameObject objectB = (GameObject) fixB.getUserData();
 
+                // Этот кусок кода отвечает за попадание пули в мусор (и снаряд босса), в босса или в Мусю: оба объекта получают hit()
                 if (cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.BULLET_BIT
-                    || cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.BULLET_BIT
-                    || cDef == GameSettings.BOSS_BIT && cDef2 == GameSettings.BULLET_BIT
-                    || cDef2 == GameSettings.BOSS_BIT && cDef == GameSettings.BULLET_BIT
-                    || cDef == GameSettings.MUSYA_BIT && cDef2 == GameSettings.BULLET_BIT
-                    || cDef2 == GameSettings.MUSYA_BIT && cDef == GameSettings.BULLET_BIT) {
-
-                    ((GameObject) fixA.getUserData()).hit();
-                    ((GameObject) fixB.getUserData()).hit();
+                    || cDef == GameSettings.BULLET_BIT && cDef2 == GameSettings.BOSS_BIT
+                    || cDef == GameSettings.BULLET_BIT && cDef2 == GameSettings.MUSYA_BIT) {
+                    objectA.hit();
+                    objectB.hit();
                 }
 
-                // Этот кусок кода отвечает за мусор или снаряд, врезавшийся в корабль: у корабля hit() (минус жизнь), у мусора crash() -
+                // Этот кусок кода отвечает за мусор или снаряд, врезавшийся в корабль: у корабля hit() (минус жизнь), у мусора crash(),
                 // он разбивается без очков, иначе неуязвимым кораблём можно было бы таранить мусор ради очков
                 if (cDef == GameSettings.TRASH_BIT && cDef2 == GameSettings.SHIP_BIT) {
-                    ((GameObject) fixA.getUserData()).crash();
-                    ((GameObject) fixB.getUserData()).hit();
-                }
-                if (cDef2 == GameSettings.TRASH_BIT && cDef == GameSettings.SHIP_BIT) {
-                    ((GameObject) fixB.getUserData()).crash();
-                    ((GameObject) fixA.getUserData()).hit();
+                    objectA.crash();
+                    objectB.hit();
                 }
 
                 // Этот кусок кода отвечает за пойманный бонус: hit() только у бонуса, корабль от бонуса жизнь не теряет
-                if (cDef == GameSettings.BONUS_BIT && cDef2 == GameSettings.SHIP_BIT) {
-                    ((GameObject) fixA.getUserData()).hit();
-                }
-                if (cDef2 == GameSettings.BONUS_BIT && cDef == GameSettings.SHIP_BIT) {
-                    ((GameObject) fixB.getUserData()).hit();
+                if (cDef == GameSettings.SHIP_BIT && cDef2 == GameSettings.BONUS_BIT) {
+                    objectB.hit();
                 }
 
                 // Этот кусок кода отвечает за Мусю, которую поймал корабль: у неё вызываем rescue(), а не hit(), это не попадание
-                if (cDef == GameSettings.MUSYA_BIT && cDef2 == GameSettings.SHIP_BIT) {
-                    ((MusyaObject) fixA.getUserData()).rescue();
-                }
-                if (cDef2 == GameSettings.MUSYA_BIT && cDef == GameSettings.SHIP_BIT) {
-                    ((MusyaObject) fixB.getUserData()).rescue();
+                if (cDef == GameSettings.SHIP_BIT && cDef2 == GameSettings.MUSYA_BIT) {
+                    ((MusyaObject) objectB).rescue();
                 }
             }
 

@@ -24,7 +24,7 @@ public class GameSettings {
     public static final int[] TRASH_WIDTHS = {140, 100, 114};
     public static final int[] TRASH_HEIGHTS = {106, 106, 106};
 
-    // Этот кусок кода отвечает за размеры, скорость и перезарядку лазерных пуль (перезарядка 0,3 с — больше трёх выстрелов в секунду)
+    // Этот кусок кода отвечает за размеры, скорость и перезарядку лазерных пуль (перезарядка 0,3 с, это больше трёх выстрелов в секунду)
     public static final int BULLET_WIDTH = 15;
     public static final int BULLET_HEIGHT = 45;
     public static final int BULLET_VELOCITY = 200;
@@ -83,6 +83,10 @@ public class GameSettings {
     public static final int WALL_FIRST_X = 60;
     public static final int WALL_STEP = 120;
 
+    // Этот кусок кода отвечает за веер из трёх снарядов: на сколько пикселей крайние стоят в стороне и насколько сильно летят вбок
+    public static final int FAN_OFFSET = 80;
+    public static final float FAN_SPREAD = 0.4f;
+
     // Этот кусок кода отвечает за бонусы: размер, скорость падения и шанс в процентах выпасть из мусора или снаряда босса
     public static final int BONUS_SIZE = 70;
     public static final int BONUS_VELOCITY = -6;
@@ -94,6 +98,8 @@ public class GameSettings {
     public static final long TRIPLE_SHOT_TIME = 8000;
     public static final int MAX_LIVES = 3;
     public static final float TRIPLE_SHOT_SPREAD = 0.15f;
+    // Этот кусок кода отвечает за сдвиг крайних пуль от средней (тела пуль круглые, радиус 22,5 пикселя, и при сдвиге 50 они не задевают друг друга) и за размер пузыря щита
+    public static final int TRIPLE_SHOT_OFFSET = 50;
     public static final int SHIELD_SIZE = 210;
 
     // Этот кусок кода отвечает за пасхалку с Мусей: шанс в процентах прилететь вместо мусора, размер, скорость, штраф и награда

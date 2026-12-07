@@ -1,5 +1,6 @@
 package ru.samsung.gamestudio.objects;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import ru.samsung.gamestudio.GameSettings;
@@ -14,9 +15,9 @@ public class MusyaObject extends GameObject {
     private boolean rescued;
 
     // Этот кусок кода отвечает за Мусю в случайном месте над экраном: она падает, как мусор, только медленнее
-    public MusyaObject(String texturePath, World world) {
+    public MusyaObject(Texture texture, World world) {
         super(
-            texturePath,
+            texture,
             GameSettings.MUSYA_WIDTH / 2 + paddingHorizontal + (new Random()).nextInt(GameSettings.SCREEN_WIDTH - 2 * paddingHorizontal - GameSettings.MUSYA_WIDTH),
             GameSettings.SCREEN_HEIGHT + GameSettings.MUSYA_HEIGHT / 2,
             GameSettings.MUSYA_WIDTH,
